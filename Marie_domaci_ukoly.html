@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Домашнее задание — Marie</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #f5f5f0;
+    color: #1a1a1a;
+    font-size: 15px;
+    line-height: 1.6;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .wrapper { max-width: 760px; margin: 0 auto; }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 0.25rem;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 2rem;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #f5f5f0;
+    padding: 0.75rem 0 0.5rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid #e0e0d8;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 6px;
+  }
+
+  .progress-label strong {
+    color: #1a1a1a;
+    font-weight: 600;
+  }
+
+  .progress-bar-bg {
+    height: 8px;
+    background: #e0e0d8;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2ecc71, #27ae60);
+    border-radius: 99px;
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  /* Sections */
+  .section {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #e8e8e0;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a1a1a;
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 2px solid #f0f0e8;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .zadani-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 1.25rem 0 0.6rem;
+  }
+
+  .zadani-label:first-of-type { margin-top: 0; }
+
+  .zadani-desc {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 0.75rem;
+    font-style: italic;
+  }
+
+  .example {
+    font-size: 13px;
+    color: #777;
+    background: #f8f8f4;
+    border-left: 3px solid #d0d0c8;
+    padding: 6px 10px;
+    border-radius: 0 4px 4px 0;
+    margin-bottom: 0.75rem;
+  }
+
+  /* Question rows */
+  .q-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .q-num {
+    font-size: 13px;
+    color: #aaa;
+    min-width: 18px;
+    flex-shrink: 0;
+  }
+
+  .q-text {
+    flex: 1;
+    font-size: 15px;
+    color: #2a2a2a;
+    min-width: 200px;
+  }
+
+  /* Inputs */
+  input[type="text"] {
+    border: 1.5px solid #d8d8d0;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    background: #fafaf8;
+    color: #1a1a1a;
+    transition: border-color 0.2s, background 0.2s;
+    min-width: 120px;
+  }
+
+  input[type="text"]:focus {
+    border-color: #aaa;
+    background: #fff;
+  }
+
+  input[type="text"].correct {
+    border-color: #2ecc71;
+    background: #f0fdf4;
+    color: #166534;
+  }
+
+  input[type="text"].wrong {
+    border-color: #e74c3c;
+    background: #fef2f2;
+    color: #991b1b;
+  }
+
+  input[type="text"].narrow { width: 60px; min-width: 60px; }
+  input[type="text"].medium { width: 160px; }
+  input[type="text"].wide { width: 100%; min-width: 200px; flex: 1; }
+
+  /* Inline input within sentence */
+  .sentence-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    flex-wrap: wrap;
+    font-size: 15px;
+    color: #2a2a2a;
+  }
+
+  /* Score badge */
+  .score-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f0f0e8;
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+    margin-left: auto;
+  }
+
+  .score-badge.full { background: #dcfce7; color: #166534; }
+
+  /* Table for memory aid */
+  table.ref {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 1rem;
+  }
+  table.ref th {
+    background: #f0f0e8;
+    padding: 6px 10px;
+    text-align: left;
+    font-weight: 600;
+    color: #444;
+    border-bottom: 1px solid #e0e0d8;
+  }
+  table.ref td {
+    padding: 5px 10px;
+    border-bottom: 1px solid #f0f0e8;
+    color: #333;
+  }
+  table.ref tr:last-child td { border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+<h1>Домашнее задание</h1>
+
+<div class="progress-wrap">
+  <div class="progress-label">
+    <span>Прогресс выполнения</span>
+    <strong id="prog-text">0 / 0 заданий</strong>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="prog-fill"></div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════ -->
+<!-- ТЕМА 1: NA / DO -->
+<!-- ══════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">
+    <span class="dot" style="background:#f39c12"></span>
+    Předložky NA / DO
+  </div>
+
+  <div class="zadani-label">Zadání 1</div>
+  <div class="zadani-desc">Doplňte správnou předložku: <em>do</em> nebo <em>na</em>.</div>
+
+  <div class="q-row"><span class="q-num">1.</span><span class="q-text">Jdu <input type="text" class="narrow" data-answers="do"> obchodu koupit mléko.</span></div>
+  <div class="q-row"><span class="q-num">2.</span><span class="q-text">Pojedeme <input type="text" class="narrow" data-answers="na"> hory na víkend.</span></div>
+  <div class="q-row"><span class="q-num">3.</span><span class="q-text">Musím jít <input type="text" class="narrow" data-answers="na"> poštu.</span></div>
+  <div class="q-row"><span class="q-num">4.</span><span class="q-text">Letíme <input type="text" class="narrow" data-answers="do"> Itálie příští týden.</span></div>
+  <div class="q-row"><span class="q-num">5.</span><span class="q-text">Půjdeme <input type="text" class="narrow" data-answers="na"> koncert v pátek?</span></div>
+  <div class="q-row"><span class="q-num">6.</span><span class="q-text">Dávám klíče <input type="text" class="narrow" data-answers="do"> tašky.</span></div>
+  <div class="q-row"><span class="q-num">7.</span><span class="q-text">Jdeme <input type="text" class="narrow" data-answers="do"> kina dnes večer.</span></div>
+  <div class="q-row"><span class="q-num">8.</span><span class="q-text">Dej prosím knihu <input type="text" class="narrow" data-answers="na"> stůl.</span></div>
+  <div class="q-row"><span class="q-num">9.</span><span class="q-text">Pojedu <input type="text" class="narrow" data-answers="do"> Brna na konferenci.</span></div>
+  <div class="q-row"><span class="q-num">10.</span><span class="q-text">Šla <input type="text" class="narrow" data-answers="do"> práce pěšky.</span></div>
+
+  <div class="zadani-label" style="margin-top:1.5rem">Zadání 2</div>
+  <div class="zadani-desc">Doplňte <em>do</em> nebo <em>na</em> + správný tvar podstatného jména.</div>
+  <div class="example">Příklad: Dej tašku… (stůl) → Dej tašku <strong>na stůl</strong>.</div>
+
+  <div class="q-row"><span class="q-num">1.</span><span class="q-text">Dej klíče… (taška) → <input type="text" class="medium" data-answers="do tašky"></span></div>
+  <div class="q-row"><span class="q-num">2.</span><span class="q-text">Polož noviny… (stůl) → <input type="text" class="medium" data-answers="na stůl"></span></div>
+  <div class="q-row"><span class="q-num">3.</span><span class="q-text">Dej mléko… (lednice) → <input type="text" class="medium" data-answers="do lednice"></span></div>
+  <div class="q-row"><span class="q-num">4.</span><span class="q-text">Pověs obraz… (zeď) → <input type="text" class="medium" data-answers="na zeď"></span></div>
+  <div class="q-row"><span class="q-num">5.</span><span class="q-text">Dej prášky… (skříňka) → <input type="text" class="medium" data-answers="do skříňky"></span></div>
+  <div class="q-row"><span class="q-num">6.</span><span class="q-text">Polož talíř… (stůl) → <input type="text" class="medium" data-answers="na stůl"></span></div>
+  <div class="q-row"><span class="q-num">7.</span><span class="q-text">Dej peníze… (peněženka) → <input type="text" class="medium" data-answers="do peněženky"></span></div>
+  <div class="q-row"><span class="q-num">8.</span><span class="q-text">Pověs kabát… (věšák) → <input type="text" class="medium" data-answers="na věšák"></span></div>
+
+  <div class="zadani-label" style="margin-top:1.5rem">Zadání 3</div>
+  <div class="zadani-desc">V každé větě je chyba s předložkou nebo tvarem. Napište správně celý výraz (předložka + podstatné jméno).</div>
+
+  <div class="q-row"><span class="q-num">1.</span><span class="q-text">Jdu <u>na školu</u> každý den ráno. → <input type="text" class="medium" data-answers="do školy"></span></div>
+  <div class="q-row"><span class="q-num">2.</span><span class="q-text">Letíme <u>na Španělska</u> příští měsíc. → <input type="text" class="medium" data-answers="do Španělska"></span></div>
+  <div class="q-row"><span class="q-num">3.</span><span class="q-text">Půjdeme <u>do náměstí</u> na oběd. → <input type="text" class="medium" data-answers="na náměstí"></span></div>
+  <div class="q-row"><span class="q-num">4.</span><span class="q-text">Musím jít <u>na banku</u> vyzvednout peníze. → <input type="text" class="medium" data-answers="do banky"></span></div>
+  <div class="q-row"><span class="q-num">5.</span><span class="q-text">Dala jsem klíče <u>na kabelku</u>. → <input type="text" class="medium" data-answers="do kabelky"></span></div>
+  <div class="q-row"><span class="q-num">6.</span><span class="q-text">Jedeme <u>do hor</u> na lyže. → <input type="text" class="medium" data-answers="na hory"></span></div>
+  <div class="q-row"><span class="q-num">7.</span><span class="q-text">Jdu <u>do pošty</u> poslat balíček. → <input type="text" class="medium" data-answers="na poštu"></span></div>
+  <div class="q-row"><span class="q-num">8.</span><span class="q-text">Dej prosím tašku <u>do stolu</u>. → <input type="text" class="medium" data-answers="na stůl"></span></div>
+</div>
+
+
+<!-- ══════════════════════════════════════════ -->
+<!-- ТЕМА 2: LOKÁL -->
+<!-- ══════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">
+    <span class="dot" style="background:#9b59b6"></span>
+    Lokál singuláru
+  </div>
+
+  <div class="zadani-label">Zadání 1</div>
+  <div class="zadani-desc">Napište správný tvar lokálu.</div>
+  <div class="example">Příklad: obchod → v obchodě</div>
+
+  <div class="q-row"><span class="q-num">1.</span><span class="q-text">škola → ve <input type="text" class="medium" data-answers="škole"></span></div>
+  <div class="q-row"><span class="q-num">2.</span><span class="q-text">park → v <input type="text" class="medium" data-answers="parku"></span></div>
+  <div class="q-row"><span class="q-num">3.</span><span class="q-text">Praha → v <input type="text" class="medium" data-answers="Praze|praze"></span></div>
+  <div class="q-row"><span class="q-num">4.</span><span class="q-text">práce → v <input type="text" class="medium" data-answers="práci"></span></div>
+  <div class="q-row"><span class="q-num">5.</span><span class="q-text">auto → v <input type="text" class="medium" data-answers="autě"></span></div>
+  <div class="q-row"><span class="q-num">6.</span><span class="q-text">město → ve <input type="text" class="medium" data-answers="městě"></span></div>
+  <div class="q-row"><span class="q-num">7.</span><span class="q-text">byt → v <input type="text" class="medium" data-answers="bytě"></span></div>
+  <div class="q-row"><span class="q-num">8.</span><span class="q-text">Česko → v <input type="text" class="medium" data-answers="Česku|česku"></span></div>
+  <div class="q-row"><span class="q-num">9.</span><span class="q-text">restaurace → v <input type="text" class="medium" data-answers="restauraci"></span></div>
+  <div class="q-row"><span class="q-num">10.</span><span class="q-text">počítač → v <input type="text" class="medium" data-answers="počítači"></span></div>
+
+  <div class="zadani-label" style="margin-top:1.5rem">Zadání 2</div>
+  <div class="zadani-desc">Doplňte slovo v závorce ve správném tvaru lokálu.</div>
+
+  <div class="q-row"><span class="q-num">1.</span><span class="q-text">Bydlím v <input type="text" class="medium" data-answers="Praze|praze"> (Praha) už tři roky.</span></div>
+  <div class="q-row"><span class="q-num">2.</span><span class="q-text">Pracuje v <input type="text" class="medium" data-answers="nemocnici"> (nemocnice) jako doktor.</span></div>
+  <div class="q-row"><span class="q-num">3.</span><span class="q-text">Mluvili jsme o <input type="text" class="medium" data-answers="bratrovi|bratru"> (bratr) celý večer.</span></div>
+  <div class="q-row"><span class="q-num">4.</span><span class="q-text">Kniha leží na <input type="text" class="medium" data-answers="stole"> (stůl).</span></div>
+  <div class="q-row"><span class="q-num">5.</span><span class="q-text">Děti jsou ve <input type="text" class="medium" data-answers="škole"> (škola).</span></div>
+  <div class="q-row"><span class="q-num">6.</span><span class="q-text">Setkali jsme se na <input type="text" class="medium" data-answers="nádraží"> (nádraží).</span></div>
+  <div class="q-row"><span class="q-num">7.</span><span class="q-text">Co je nového v <input type="text" class="medium" data-answers="práci"> (práce)?</span></div>
+  <div class="q-row"><span class="q-num">8.</span><span class="q-text">Bydlím na <input type="text" class="medium" data-answers="ulici"> (ulice) Mánesova.</span></div>
+  <div class="q-row"><span class="q-num">9.</span><span class="q-text">O <input type="text" class="medium" data-answers="problému"> (problém) nechci mluvit.</span></div>
+  <div class="q-row"><span class="q-num">10.</span><span class="q-text">Auto stojí na <input type="text" class="medium" data-answers="parkovišti"> (parkoviště).</span></div>
+
+  <div class="zadani-label" style="margin-top:1.5rem">Zadání 3</div>
+  <div class="zadani-desc">Každá věta má chybu v lokálu. Napište správný tvar.</div>
+
+  <div class="q-row"><span class="q-num">1.</span><span class="q-text">Bydlím v <u>Praha</u>. → v <input type="text" class="medium" data-answers="Praze|praze"></span></div>
+  <div class="q-row"><span class="q-num">2.</span><span class="q-text">Kniha je na <u>stůl</u>. → na <input type="text" class="medium" data-answers="stole"></span></div>
+  <div class="q-row"><span class="q-num">3.</span><span class="q-text">Mluvili jsme o <u>problém</u>. → o <input type="text" class="medium" data-answers="problému"></span></div>
+  <div class="q-row"><span class="q-num">4.</span><span class="q-text">Setkali jsme se na <u>náměstím</u>. → na <input type="text" class="medium" data-answers="náměstí"></span></div>
+  <div class="q-row"><span class="q-num">5.</span><span class="q-text">O <u>bratr</u> jsem dlouho neslyšela. → o <input type="text" class="medium" data-answers="bratrovi|bratru"></span></div>
+</div>
+
+
+<!-- ══════════════════════════════════════════ -->
+<!-- ТЕМА 3: REFLEXIVNÍ PASIVUM -->
+<!-- ══════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">
+    <span class="dot" style="background:#27ae60"></span>
+    Reflexivní pasivum
+  </div>
+
+  <div class="zadani-label">Zadání 1</div>
+  <div class="zadani-desc">Přepište větu v reflexivním pasivu.</div>
+  <div class="example">Příklad: Prodavač prodává čerstvý chléb. → <strong>Prodává se čerstvý chléb.</strong></div>
+
+  <div class="q-row"><span class="q-num">1.</span><span class="q-text">Tady zavírají obchody v osm. → <input type="text" class="wide" data-answers="Tady se zavírají obchody v osm.|tady se zavírají obchody v osm."></span></div>
+  <div class="q-row"><span class="q-num">2.</span><span class="q-text">V naší firmě mluví hlavně anglicky. → <input type="text" class="wide" data-answers="V naší firmě se mluví hlavně anglicky.|v naší firmě se mluví hlavně anglicky."></span></div>
+  <div class="q-row"><span class="q-num">3.</span><span class="q-text">Lidé říkají, že bude horké léto. → <input type="text" class="wide" data-answers="Říká se, že bude horké léto.|říká se, že bude horké léto."></span></div>
+  <div class="q-row"><span class="q-num">4.</span><span class="q-text">V Česku pijí hodně piva. → <input type="text" class="wide" data-answers="V Česku se pije hodně piva.|v česku se pije hodně piva."></span></div>
+  <div class="q-row"><span class="q-num">5.</span><span class="q-text">Jak čteš tuto zkratku? → <input type="text" class="wide" data-answers="Jak se čte tato zkratka?|jak se čte tato zkratka?"></span></div>
+
+  <div class="zadani-label" style="margin-top:1.5rem">Zadání 2</div>
+  <div class="zadani-desc">Doplňte sloveso v závorce ve správném tvaru reflexivního pasiva. Pozor na číslo a pozici <em>se</em>!</div>
+
+  <div class="q-row"><span class="q-num">1.</span><span class="q-text">V tomto obchodě <input type="text" class="medium" data-answers="se prodávají|se prodává"> (prodávat) jen bio produkty.</span></div>
+  <div class="q-row"><span class="q-num">2.</span><span class="q-text">Na poště <input type="text" class="medium" data-answers="se otevírá"> (otevírat) v osm hodin ráno.</span></div>
+  <div class="q-row"><span class="q-num">3.</span><span class="q-text">Jak <input type="text" class="medium" data-answers="se používá"> (používat) toto slovo?</span></div>
+  <div class="q-row"><span class="q-num">4.</span><span class="q-text">V muzeu <input type="text" class="medium" data-answers="se nesmí"> (nesmět) fotografovat.</span></div>
+  <div class="q-row"><span class="q-num">5.</span><span class="q-text"><input type="text" class="medium" data-answers="Říká se|říká se"> (říkat), že nové metro bude hotové za rok.</span></div>
+  <div class="q-row"><span class="q-num">6.</span><span class="q-text">Tady <input type="text" class="medium" data-answers="se platí"> (platit) jen kartou.</span></div>
+  <div class="q-row"><span class="q-num">7.</span><span class="q-text">Jak <input type="text" class="medium" data-answers="se čte"> (číst) tato zkratka?</span></div>
+  <div class="q-row"><span class="q-num">8.</span><span class="q-text">V létě <input type="text" class="medium" data-answers="se nosí"> (nosit) světlé barvy.</span></div>
+  <div class="q-row"><span class="q-num">9.</span><span class="q-text"><input type="text" class="medium" data-answers="Dá se|dá se"> (dát se) tady parkovat zdarma?</span></div>
+  <div class="q-row"><span class="q-num">10.</span><span class="q-text">V restauraci <input type="text" class="medium" data-answers="se podávají"> (podávat) snídaně od sedmi.</span></div>
+</div>
+
+
+<!-- ══════════════════════════════════════════ -->
+<!-- ТЕМА 4: PODMIŇOVACÍ ZPŮSOB -->
+<!-- ══════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">
+    <span class="dot" style="background:#2980b9"></span>
+    Podmiňovací způsob
+  </div>
+
+  <div class="zadani-label">Zadání 1</div>
+  <div class="zadani-desc">Doplňte správný tvar pomocného slovesa: <em>bych / bys / by / bychom / byste</em>.</div>
+
+  <div class="q-row"><span class="q-num">1.</span><span class="q-text">Já <input type="text" class="narrow" data-answers="bych"> chtěla čaj s citronem.</span></div>
+  <div class="q-row"><span class="q-num">2.</span><span class="q-text">Mohl <input type="text" class="narrow" data-answers="bys"> mi pomoci s tím? (ty)</span></div>
+  <div class="q-row"><span class="q-num">3.</span><span class="q-text">On <input type="text" class="narrow" data-answers="by"> šel ven, ale prší.</span></div>
+  <div class="q-row"><span class="q-num">4.</span><span class="q-text">My <input type="text" class="narrow" data-answers="bychom"> rádi navštívili Brno.</span></div>
+  <div class="q-row"><span class="q-num">5.</span><span class="q-text">Mohli <input type="text" class="narrow" data-answers="byste"> mluvit pomaleji? (vy)</span></div>
+  <div class="q-row"><span class="q-num">6.</span><span class="q-text">Oni <input type="text" class="narrow" data-answers="by"> to udělali jinak.</span></div>
+  <div class="q-row"><span class="q-num">7.</span><span class="q-text">Já <input type="text" class="narrow" data-answers="bych"> potřeboval vaši pomoc.</span></div>
+  <div class="q-row"><span class="q-num">8.</span><span class="q-text">Ty <input type="text" class="narrow" data-answers="bys"> nešla ven v tomto počasí?</span></div>
+
+  <div class="zadani-label" style="margin-top:1.5rem">Zadání 2</div>
+  <div class="zadani-desc">Opravte chybu ve tvaru KDYBY. Napište správný tvar.</div>
+  <div class="example">Kdyby bych → Kdybych</div>
+
+  <div class="q-row"><span class="q-num">1.</span><span class="q-text">Kdyby bych měla víc peněz… → <input type="text" class="medium" data-answers="Kdybych|kdybych"> měla víc peněz…</span></div>
+  <div class="q-row"><span class="q-num">2.</span><span class="q-text">Kdyby bys studoval víc… → <input type="text" class="medium" data-answers="Kdybys|kdybys"> studoval víc…</span></div>
+  <div class="q-row"><span class="q-num">3.</span><span class="q-text">Kdyby bychom věděli… → <input type="text" class="medium" data-answers="Kdybychom|kdybychom"> věděli…</span></div>
+  <div class="q-row"><span class="q-num">4.</span><span class="q-text">Kdyby byste chtěli… → <input type="text" class="medium" data-answers="Kdybyste|kdybyste"> chtěli…</span></div>
+  <div class="q-row"><span class="q-num">5.</span><span class="q-text">Kdyby bych byl unavený… → <input type="text" class="medium" data-answers="Kdybych|kdybych"> byl unavený…</span></div>
+
+  <div class="zadani-label" style="margin-top:1.5rem">Zadání 3</div>
+  <div class="zadani-desc">Doplňte <em>kdyby−</em> nebo <em>aby−</em> + správný tvar slovesa v závorce.</div>
+
+  <div class="q-row"><span class="q-num">1.</span><span class="q-text">Chci, <input type="text" class="medium" data-answers="abys přišla"> (přijít, ty — žena) na moji oslavu.</span></div>
+  <div class="q-row"><span class="q-num">2.</span><span class="q-text"><input type="text" class="medium" data-answers="Kdybych měla|kdybych měla"> (mít, já — žena) víc času, četla bych více.</span></div>
+  <div class="q-row"><span class="q-num">3.</span><span class="q-text">Jdu do obchodu, <input type="text" class="medium" data-answers="abych koupila"> (koupit, já — žena) večeři.</span></div>
+  <div class="q-row"><span class="q-num">4.</span><span class="q-text"><input type="text" class="medium" data-answers="Kdyby uměla|kdyby uměla"> (umět, ona) vařit, uvařila by nám něco dobrého.</span></div>
+  <div class="q-row"><span class="q-num">5.</span><span class="q-text">Prosím tě, <input type="text" class="medium" data-answers="abys mluvil"> (mluvit, ty — muž) trochu pomaleji.</span></div>
+  <div class="q-row"><span class="q-num">6.</span><span class="q-text">Studuji každý den, <input type="text" class="medium" data-answers="abych udělala"> (udělat, já — žena) zkoušku.</span></div>
+  <div class="q-row"><span class="q-num">7.</span><span class="q-text"><input type="text" class="medium" data-answers="Kdybychom bydleli|kdybychom bydleli"> (bydlet, my) blíž, viděli bychom se častěji.</span></div>
+  <div class="q-row"><span class="q-num">8.</span><span class="q-text">Řekla mu, <input type="text" class="medium" data-answers="aby zavolal"> (zavolat, on) zítra ráno.</span></div>
+
+  <div class="zadani-label" style="margin-top:1.5rem">Zadání 4</div>
+  <div class="zadani-desc">Sestavte podmínkovou větu z obou částí. Použijte 1. osobu singuláru (žena).</div>
+  <div class="example">Příklad: mít čas / jít na procházku → <strong>Kdybych měla čas, šla bych na procházku.</strong></div>
+
+  <div class="q-row"><span class="q-num">1.</span><span class="q-text">být bohatá / cestovat po celém světě → <input type="text" class="wide" data-answers="Kdybych byla bohatá, cestovala bych po celém světě.|kdybych byla bohatá, cestovala bych po celém světě."></span></div>
+  <div class="q-row"><span class="q-num">2.</span><span class="q-text">umět létat / letět do Japonska → <input type="text" class="wide" data-answers="Kdybych uměla létat, letěla bych do Japonska.|kdybych uměla létat, letěla bych do Japonska."></span></div>
+  <div class="q-row"><span class="q-num">3.</span><span class="q-text">mít auto / jet na hory každý víkend → <input type="text" class="wide" data-answers="Kdybych měla auto, jela bych na hory každý víkend.|kdybych měla auto, jela bych na hory každý víkend."></span></div>
+  <div class="q-row"><span class="q-num">4.</span><span class="q-text">znát odpověď / říct ti to → <input type="text" class="wide" data-answers="Kdybych znala odpověď, řekla bych ti to.|kdybych znala odpověď, řekla bych ti to."></span></div>
+  <div class="q-row"><span class="q-num">5.</span><span class="q-text">umět česky perfektně / pracovat v Praze → <input type="text" class="wide" data-answers="Kdybych uměla česky perfektně, pracovala bych v Praze.|kdybych uměla česky perfektně, pracovala bych v Praze."></span></div>
+</div>
+
+</div>
+
+<script>
+const allInputs = document.querySelectorAll('input[type="text"]');
+const progFill = document.getElementById('prog-fill');
+const progText = document.getElementById('prog-text');
+const total = allInputs.length;
+
+function normalize(str) {
+  return str.trim().toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/[.?!]$/, '');
+}
+
+function checkInput(input) {
+  const raw = input.value;
+  if (!raw.trim()) {
+    input.classList.remove('correct', 'wrong');
+    return null;
+  }
+  const answers = input.dataset.answers.split('|').map(a => normalize(a));
+  const userVal = normalize(raw);
+  const ok = answers.includes(userVal);
+  input.classList.toggle('correct', ok);
+  input.classList.toggle('wrong', !ok);
+  return ok;
+}
+
+function updateProgress() {
+  let answered = 0;
+  let correct = 0;
+  allInputs.forEach(inp => {
+    if (inp.value.trim()) {
+      answered++;
+      if (inp.classList.contains('correct')) correct++;
+    }
+  });
+  const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+  progFill.style.width = pct + '%';
+  progText.textContent = correct + ' / ' + total + ' správně';
+}
+
+allInputs.forEach(input => {
+  input.addEventListener('blur', () => {
+    checkInput(input);
+    updateProgress();
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      input.blur();
+    }
+  });
+});
+
+updateProgress();
+</script>
+</body>
+</html>
